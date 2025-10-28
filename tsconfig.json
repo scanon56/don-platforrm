@@ -1,0 +1,28 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // Do not emit build artifacts from tests
+    "noEmit": true,
+    // Resolve paths from repo root so existing "paths" work (e.g., @/…)
+    "baseUrl": "..",
+    // Add typings for node and jest
+    "types": ["node", "jest"],
+    // Ensure path aliases resolve in the editor for tests
+    "moduleResolution": "node",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/core/*": ["src/core/*"],
+      "@/api/*": ["src/api/*"],
+      "@/services/*": ["src/services/*"],
+      "@/repositories/*": ["src/repositories/*"],
+      "@/types/*": ["src/types/*"],
+      "@/utils/*": ["src/utils/*"],
+      "@/config/*": ["src/config/*"],
+      "@/database/*": ["src/database/*"]
+    }
+  },
+  "include": [
+    "../src",
+    "./**/*"
+  ]
+}

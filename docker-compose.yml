@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dbn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dbn_platform
+      POSTGRES_USER: dbn_user
+      POSTGRES_PASSWORD: dbn_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dbn_user -d dbn_platform']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dbn-network
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: dbn-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dbn_platform_test
+      POSTGRES_USER: dbn_user
+      POSTGRES_PASSWORD: dbn_password
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - dbn-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: dbn-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass dbn_redis_password
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', '--raw', 'incr', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dbn-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: dbn-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@dbn.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - '5050:80'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - dbn-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  dbn-network:
+    driver: bridge
